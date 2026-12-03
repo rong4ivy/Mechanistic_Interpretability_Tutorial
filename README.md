@@ -9,6 +9,12 @@ Two running examples connect all units:
 - **Valence** — *We won the final. Now I feel* → *happy* or *sad*?
 - **Subject–verb agreement** — *The keys to the cabinet* → *is* or *are*?
 
+## About this project
+
+This tutorial began as part of a university course I teach on language models and cognition. The lectures and lab sessions have since been extended into a self-contained resource: every slide comes with written notes for self-study, every number on a slide is reproduced by a notebook, and no course context is needed to follow it.
+
+The aim is to help more people understand mechanistic interpretability: what it means to look inside a language model, how the main methods work, and how to tell what a result does and does not show. It is written for anyone curious about how language models work, including students, researchers from linguistics, psychology and cognitive science, and engineers new to the field. Some Python helps; no prior interpretability knowledge is assumed.
+
 ## Learning path
 
 Each unit has a slide deck with written notes (ideas, no code) and notebooks (code, no new ideas).
@@ -47,10 +53,33 @@ Details, Colab, and building the slides: [SETUP.md](SETUP.md).
 
 The small package `mi_tutorial/` holds the helper functions the notebooks share (loading a model, recording activations, pooling words, the logit lens, …). Each function is short, documented and tested (`pytest`).
 
+## Other resources on mechanistic interpretability
+
+This tutorial is one entry point among many. These are excellent places to continue:
+
+**Courses and tutorials**
+- [ARENA](https://github.com/callummcdougall/ARENA_3.0) — in-depth coding exercises; chapter 1 covers transformer interpretability, circuits (including the full IOI replication) and sparse autoencoders
+- [Learn Mechanistic Interpretability](https://learnmechinterp.com/) — a structured curriculum of short articles on the field's main ideas
+- [Causal Foundations for Interpretability](https://causality4mechinterp.github.io/) — the EMNLP 2026 tutorial on the causal framing of interpretability claims
+- Neel Nanda, [Getting started in mechanistic interpretability](https://www.neelnanda.io/mechanistic-interpretability/getting-started) and his [glossary](https://www.neelnanda.io/mechanistic-interpretability/glossary)
+
+**Research**
+- [Transformer Circuits Thread](https://transformer-circuits.pub/) — Anthropic's interpretability research, starting with [A Mathematical Framework for Transformer Circuits](https://transformer-circuits.pub/2021/framework/index.html)
+- [Zoom In: An Introduction to Circuits](https://distill.pub/2020/circuits/zoom-in/) (Distill, 2020) — the essay that set out the circuits programme
+- Sharkey et al. (2025), [Open Problems in Mechanistic Interpretability](https://arxiv.org/abs/2501.16496) — a survey of what is not yet solved
+- Bereska & Gavves (2024), [Mechanistic Interpretability for AI Safety — A Review](https://arxiv.org/abs/2404.14082)
+- [AI Alignment Forum: interpretability](https://www.alignmentforum.org/tag/interpretability-ml-and-ai) — ongoing discussion and new results
+
+**Tools**
+- [TransformerLens](https://transformerlensorg.github.io/TransformerLens/) — hooks into every activation of many open models
+- [nnsight](https://nnsight.net/) and [NDIF](https://ndif.us/) — interventions on any PyTorch model, including remote access to very large models
+- [SAELens](https://github.com/jbloomAus/SAELens) — training and analysing sparse autoencoders
+- [Neuronpedia](https://www.neuronpedia.org/) — an interactive browser of features found in open models
+
 ## Licences
 
 Code is released under the [MIT licence](LICENSE). Slides, notes and written documentation are released under [CC BY 4.0](LICENSE-CONTENT). Figures reproduced from published papers keep their original copyright; each is cited on its slide and listed in [FIGURES.md](FIGURES.md).
 
 ## Acknowledgements
 
-The tutorial grew out of a university course on language models and cognition. It draws on, and points readers onward to, [Learn Mechanistic Interpretability](https://learnmechinterp.com/), the [ARENA](https://github.com/callummcdougall/ARENA_3.0) interpretability exercises, the EMNLP 2026 tutorial [Causal Foundations for Interpretability](https://causality4mechinterp.github.io/), [TransformerLens](https://github.com/TransformerLensOrg/TransformerLens), [nnsight](https://nnsight.net/) and [Neuronpedia](https://www.neuronpedia.org/).
+The tutorial draws on [Learn Mechanistic Interpretability](https://learnmechinterp.com/), the [ARENA](https://github.com/callummcdougall/ARENA_3.0) interpretability exercises, the EMNLP 2026 tutorial [Causal Foundations for Interpretability](https://causality4mechinterp.github.io/), [TransformerLens](https://github.com/TransformerLensOrg/TransformerLens), [nnsight](https://nnsight.net/) and [Neuronpedia](https://www.neuronpedia.org/).
