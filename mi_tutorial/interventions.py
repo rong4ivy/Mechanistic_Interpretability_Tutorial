@@ -213,3 +213,72 @@ def ablate_heads(model, heads: list[tuple[int, int]], how: str = "zero", means=N
     finally:
         for h in handles:
             h.remove()
+
+
+def _batch(tok, texts: list[str], device):
+    """Right-padded batch and the index of each text's last real token."""
+    side, pad = tok.padding_side, tok.pad_token
+    tok.padding_side = "right"
+    if tok.pad_token is None:
+        tok.pad_token = tok.eos_token
+    try:
+        enc = tok(texts, return_tensors="pt", padding=True).to(device)
+    finally:
+        tok.padding_side = side
+        if pad is None:
+            tok.pad_token = None
+    return enc, enc.attention_mask.sum(1) - 1
+
+
+@torch.no_grad()
+def mean_logit_diff(model, tok, texts: list[str], a: list[str], b: list[str]) -> float:
+    """Average over texts of ``logit(a_i) − logit(b_i)`` at each text's last token, in one batch."""
+    enc, last = _batch(tok, texts, model.device)
+    rows = torch.arange(len(texts), device=model.device)
+    logits = model(**enc).logits[rows, last]
+    ia = torch.tensor([single_token_id(tok, x) for x in a], device=model.device)
+    ib = torch.tensor([single_token_id(tok, x) for x in b], device=model.device)
+    return (logits[rows, ia] - logits[rows, ib]).float().mean().item()
+
+
+@torch.no_grad()
+def head_patching(model, tok, clean: list[str], corrupt: list[str], a: list[str], b: list[str]) -> np.ndarray:
+    """Denoising patch of every attention head, one at a time: ``[n_layer, n_head]``.
+
+    For head (l, h), the corrupt texts are run with that head's output (its slice of the input to
+    ``c_proj``) taken from the clean run, at every position. The value is the share of the
+    difference in mean ``logit(a) − logit(b)`` between clean and corrupt runs that comes back.
+    Clean and corrupt text i must have the same number of tokens.
+    """
+    for c, k in zip(clean, corrupt):
+        _check_aligned(tok, c, k)
+    d_head = _head_slices(model)
+    n_layer, n_head = model.config.n_layer, model.config.n_head
+    enc_c, _ = _batch(tok, clean, model.device)
+    enc_k, _ = _batch(tok, corrupt, model.device)
+    stored, handles = {}, []
+    for i, blk in enumerate(model.transformer.h):
+        handles.append(blk.attn.c_proj.register_forward_pre_hook(
+            lambda mod, args, i=i: stored.__setitem__(i, args[0].clone())))
+    try:
+        model(**enc_c)
+    finally:
+        for h in handles:
+            h.remove()
+    s_clean = mean_logit_diff(model, tok, clean, a, b)
+    s_corrupt = mean_logit_diff(model, tok, corrupt, a, b)
+    out = np.zeros((n_layer, n_head))
+    for layer in range(n_layer):
+        for head in range(n_head):
+            sl = slice(head * d_head, (head + 1) * d_head)
+
+            def pre(mod, args, layer=layer, sl=sl):
+                z = args[0].clone()
+                z[..., sl] = stored[layer][..., sl]
+                return (z,) + tuple(args[1:])
+            h = model.transformer.h[layer].attn.c_proj.register_forward_pre_hook(pre)
+            try:
+                out[layer, head] = (mean_logit_diff(model, tok, corrupt, a, b) - s_corrupt) / (s_clean - s_corrupt)
+            finally:
+                h.remove()
+    return out

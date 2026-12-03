@@ -19,3 +19,8 @@ for teaching with the citation and figure number shown on the slide.
 | `fig04_sofroniew_assistant_colon.png` | Sofroniew et al. (2026), as above | Fig. 11 | https://transformer-circuits.pub/2026/emotions/index.html | as above |
 | `fig04_sofroniew_posttraining.png` | Sofroniew et al. (2026), as above | Fig. 36 | https://transformer-circuits.pub/2026/emotions/index.html | as above |
 | `fig04_sofroniew_pca_ratings.png` | Sofroniew et al. (2026), as above | Fig. 8 | https://transformer-circuits.pub/2026/emotions/index.html | as above |
+| `fig05_wang_ioi_circuit.png` | Wang, K., Variengien, A., Conmy, A., Shlegeris, B., & Steinhardt, J. (2023). Interpretability in the Wild: A Circuit for Indirect Object Identification in GPT-2 Small. ICLR 2023 | Fig. 2 | https://arxiv.org/abs/2211.00593 | arXiv non-exclusive licence; reproduced for teaching with citation |
+| `fig05_arditi_ablation.png` | Arditi, A., Obeso, O., Syed, A., Paleka, D., Panickssery, N., Gurnee, W., & Nanda, N. (2024). Refusal in Language Models Is Mediated by a Single Direction. NeurIPS 2024 | Fig. 1 | https://arxiv.org/abs/2406.11717 | CC BY 4.0 (arXiv) |
+| `fig05_sofroniew_blackmail.png` | Sofroniew et al. (2026), Emotion Concepts and their Function in a Large Language Model. Transformer Circuits Thread | Fig. 29 | https://transformer-circuits.pub/2026/emotions/index.html | not stated; reproduced for teaching with citation |
+| `fig05_sofroniew_reward_hacking.png` | Sofroniew et al. (2026), as above | Fig. 31 | https://transformer-circuits.pub/2026/emotions/index.html | as above |
+| `fig05_sofroniew_sycophancy.png` | Sofroniew et al. (2026), as above | Fig. 35 | https://transformer-circuits.pub/2026/emotions/index.html | as above |

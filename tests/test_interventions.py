@@ -3,7 +3,7 @@ import pytest
 import torch
 
 from mi_tutorial.models import load_model
-from mi_tutorial.interventions import (ablate_heads, add_direction, attribution_patching, edit_layer,
+from mi_tutorial.interventions import (ablate_heads, add_direction, attribution_patching, edit_layer, head_patching, mean_logit_diff,
                                        edit_module, head_means, patch_recovery, project_out)
 from mi_tutorial.erasure import fit_leace
 
@@ -128,3 +128,21 @@ def test_leace_equalises_class_means():
     after = LogisticRegression(max_iter=2000).fit(Xe, z).score(Xe, z)
     assert before > 0.9 and after < 0.65
     assert torch.is_tensor(erase(torch.tensor(X, dtype=torch.float32)))
+
+
+def test_mean_logit_diff_matches_single_texts(mt):
+    from mi_tutorial.models import logit_diff
+    m, tok = mt
+    texts = ["The keys to the cabinet", "The key near the old table"]          # different lengths
+    a, b = [" are", " is"], [" is", " are"]
+    want = np.mean([logit_diff(m, tok, t, x, y) for t, x, y in zip(texts, a, b)])
+    assert abs(mean_logit_diff(m, tok, texts, a, b) - want) < 1e-4
+
+
+def test_head_patching_shape_and_alignment(mt):
+    m, tok = mt
+    cfg = m.config
+    R = head_patching(m, tok, [CLEAN], [CORRUPT], [" are"], [" is"])
+    assert R.shape == (cfg.n_layer, cfg.n_head) and np.isfinite(R).all()
+    with pytest.raises(ValueError):
+        head_patching(m, tok, [CLEAN], ["The key to the old cabinet"], [" are"], [" is"])

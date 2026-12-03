@@ -28,3 +28,13 @@ def test_colour_terms():
     c = colour_terms().set_index("term")
     assert len(c) == 11
     assert c.loc["white", "L"] > c.loc["grey", "L"] > c.loc["black", "L"]
+
+
+def test_ioi_items_pairs_clean_and_abc_prompts():
+    from mi_tutorial.data import ioi_items
+    d = ioi_items(n=12, seed=0)
+    assert len(d) == 12 and set(d.columns) >= {"clean", "corrupt", "io", "s"}
+    r = d.iloc[0]
+    assert r.clean.count(r.s) == 2 and r.clean.count(r.io) == 1   # S repeated, IO once
+    assert r.io not in r.corrupt and r.s not in r.corrupt          # ABC: three other names
+    assert len(r.clean.split()) == len(r.corrupt.split())

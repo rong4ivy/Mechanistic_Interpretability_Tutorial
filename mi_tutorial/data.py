@@ -9,6 +9,7 @@ Sources and licences: ``data/DATA_SOURCES.md`` in the repository.
 
 from __future__ import annotations
 
+import random
 import itertools
 from pathlib import Path
 
@@ -82,4 +83,30 @@ def colour_terms() -> pd.DataFrame:
         hex_colour = XKCD_COLORS[f"xkcd:{term}"]
         L, a, b = srgb_to_lab(hex_colour)
         rows.append({"term": term, "hex": hex_colour, "L": L, "a": a, "b": b})
+    return pd.DataFrame(rows)
+
+
+IOI_NAMES = ["Mary", "John", "Alice", "Bob", "Tom", "James", "Sarah", "Kate", "Paul", "Anna", "Mark", "Lisa"]
+IOI_TEMPLATES = [
+    "When {A} and {B} went to the store, {C} gave a drink to",
+    "When {A} and {B} went to the park, {C} gave a ball to",
+    "After {A} and {B} went to the office, {C} handed a letter to",
+    "When {A} and {B} got a snack at the cafe, {C} decided to give it to",
+]
+
+
+def ioi_items(n: int = 24, seed: int = 0) -> pd.DataFrame:
+    """Indirect-object prompts in the style of Wang et al. (2023), each with an ABC comparison prompt.
+
+    ``clean``: "When IO and S went …, S gave a drink to" (answer: IO).
+    ``corrupt``: the same template with three other names, so no name is repeated.
+    Every name is one GPT-2 token with a leading space.
+    """
+    rng = random.Random(seed)
+    rows = []
+    for i in range(n):
+        io, s, a, b, c = rng.sample(IOI_NAMES, 5)
+        t = IOI_TEMPLATES[i % len(IOI_TEMPLATES)]
+        rows.append(dict(clean=t.format(A=io, B=s, C=s), corrupt=t.format(A=a, B=b, C=c),
+                         io=io, s=s, template=i % len(IOI_TEMPLATES)))
     return pd.DataFrame(rows)
