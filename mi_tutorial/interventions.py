@@ -196,19 +196,22 @@ def ablate_heads(model, heads: list[tuple[int, int]], how: str = "zero", means=N
     if how == "mean" and means is None:
         raise ValueError("how='mean' needs means=head_means(model, tok, reference_texts)")
     d_head = _head_slices(model)
+    n_layer, n_head = model.config.n_layer, model.config.n_head
     by_layer: dict[int, list[int]] = {}
     for layer, head in heads:
+        if not (0 <= layer < n_layer and 0 <= head < n_head):
+            raise ValueError(f"head ({layer}, {head}) does not exist: blocks 0..{n_layer - 1}, heads 0..{n_head - 1}")
         by_layer.setdefault(layer, []).append(head)
     handles = []
-    for layer, hs in by_layer.items():
-        def pre(mod, args, hs=hs, layer=layer):
-            z = args[0].clone()
-            for h in hs:
-                sl = slice(h * d_head, (h + 1) * d_head)
-                z[..., sl] = 0 if how == "zero" else means[layer][sl].to(z.device, z.dtype)
-            return (z,) + tuple(args[1:])
-        handles.append(model.transformer.h[layer].attn.c_proj.register_forward_pre_hook(pre))
     try:
+        for layer, hs in by_layer.items():
+            def pre(mod, args, hs=hs, layer=layer):
+                z = args[0].clone()
+                for h in hs:
+                    sl = slice(h * d_head, (h + 1) * d_head)
+                    z[..., sl] = 0 if how == "zero" else means[layer][sl].to(z.device, z.dtype)
+                return (z,) + tuple(args[1:])
+            handles.append(model.transformer.h[layer].attn.c_proj.register_forward_pre_hook(pre))
         yield
     finally:
         for h in handles:
@@ -233,6 +236,8 @@ def _batch(tok, texts: list[str], device):
 @torch.no_grad()
 def mean_logit_diff(model, tok, texts: list[str], a: list[str], b: list[str]) -> float:
     """Average over texts of ``logit(a_i) − logit(b_i)`` at each text's last token, in one batch."""
+    if not (len(texts) == len(a) == len(b)):
+        raise ValueError(f"texts, a and b must have the same length, got {len(texts)}, {len(a)}, {len(b)}")
     enc, last = _batch(tok, texts, model.device)
     rows = torch.arange(len(texts), device=model.device)
     logits = model(**enc).logits[rows, last]
@@ -250,6 +255,9 @@ def head_patching(model, tok, clean: list[str], corrupt: list[str], a: list[str]
     difference in mean ``logit(a) − logit(b)`` between clean and corrupt runs that comes back.
     Clean and corrupt text i must have the same number of tokens.
     """
+    if not (len(clean) == len(corrupt) == len(a) == len(b)):
+        raise ValueError(f"clean, corrupt, a and b must have the same length, "
+                         f"got {len(clean)}, {len(corrupt)}, {len(a)}, {len(b)}")
     for c, k in zip(clean, corrupt):
         _check_aligned(tok, c, k)
     d_head = _head_slices(model)

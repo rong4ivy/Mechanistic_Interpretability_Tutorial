@@ -146,3 +146,22 @@ def test_head_patching_shape_and_alignment(mt):
     assert R.shape == (cfg.n_layer, cfg.n_head) and np.isfinite(R).all()
     with pytest.raises(ValueError):
         head_patching(m, tok, [CLEAN], ["The key to the old cabinet"], [" are"], [" is"])
+
+
+def test_ablate_heads_rejects_invalid_head_and_leaves_no_hook(mt):
+    m, tok = mt
+    before = _logits(m, tok)
+    for bad in [[(0, 0), (m.config.n_layer, 0)], [(0, m.config.n_head)], [(-1, 0)]]:
+        with pytest.raises(ValueError):
+            with ablate_heads(m, bad, "zero"):
+                pass
+    assert torch.allclose(_logits(m, tok), before)
+    assert all(not b.attn.c_proj._forward_pre_hooks for b in m.transformer.h)
+
+
+def test_batched_helpers_check_list_lengths(mt):
+    m, tok = mt
+    with pytest.raises(ValueError):
+        mean_logit_diff(m, tok, [CLEAN, CORRUPT], [" are"], [" is"])
+    with pytest.raises(ValueError):
+        head_patching(m, tok, [CLEAN, CLEAN], [CORRUPT], [" are", " are"], [" is", " is"])

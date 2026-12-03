@@ -54,3 +54,13 @@ def test_bootstrap_ci_contains_mean_and_is_ordered():
     x = rng.normal(loc=2, size=200)
     lo, hi = bootstrap_ci(x)
     assert lo < x.mean() < hi and hi - lo < 1
+
+
+def test_control_labels_balanced_within_real_class_are_uncorrelated():
+    words = [f"w{i}" for i in range(32)]
+    real = {w: i % 2 for i, w in enumerate(words)}
+    items = words * 3
+    y_ctrl = control_labels(items, seed=0, within=[real[w] for w in items])
+    y_real = np.array([real[w] for w in items])
+    assert np.mean(y_ctrl == y_real) == 0.5                      # a number-only probe gets chance
+    assert len({(w, c) for w, c in zip(items, y_ctrl)}) == 32    # still fixed per word type

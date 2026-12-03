@@ -31,3 +31,11 @@ def test_mantel_permutes_rows_and_columns_together():
     P = _permute(D, rng.permutation(11))
     assert np.allclose(P, P.T) and np.allclose(np.diag(P), 0)
     assert np.allclose(np.sort(P[np.triu_indices(11, 1)]), np.sort(D[np.triu_indices(11, 1)]))
+
+
+def test_mantel_test_nan_score_gives_nan_p():
+    import numpy as np
+    from mi_tutorial.rsa import mantel_test
+    const = np.ones((5, 5)) - np.eye(5)
+    r, p = mantel_test(const, np.random.default_rng(0).random((5, 5)), n_perm=99)
+    assert np.isnan(r) and np.isnan(p)

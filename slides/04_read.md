@@ -504,29 +504,31 @@ One detail of the design matters: the control task is tested on new sentences wi
 
 ---
 
+<!-- _class: compact -->
+
 # Our control task: subject number in GPT-2
 
 *The keys to the cabinet* → probe the last token for the **subject's** number · train on *to / near the*, test on *behind the*
 
-| Probe (layer 6) | Real task | Control task | **Selectivity** |
+| Probe (layer 6) | Real task | Control task, mean of 10 label draws (range) | **Selectivity** |
 |---|---:|---:|---:|
-| logistic (linear) | 1.00 | .73 | **.27** |
-| MLP, 256 hidden units | .99 | .89 | **.10** |
+| logistic (linear) | 1.00 | .74 (.52–.87) | **.26** |
+| MLP, 256 hidden units | .99 | .76 (.51–.97) | **.23** |
 
-- Same pattern at layer 8: .34 vs .12
-- The MLP is **no better** on the real task, but **memorises** random word labels far better
-- GPT-2 itself gets all 768 prefixes right (*are* after plural subjects, *is* after singular)
+- **Both** probes learn meaningless word labels well above chance: much of what they can read is **word identity**
+- The MLP is only slightly less selective here; a **single** label draw can put either probe ahead
+- Control labels balanced within singular and within plural words, so they carry **no** number information
 
-<div class="pointer">→ Notebook 04, section 3a · Exercise (b): smaller MLPs</div>
+<div class="pointer">→ Notebook 04, section 3a · Exercise (b): MLP size</div>
 
 <!--
 The control task applied to the agreement example. The prefixes have the form "The keys to the cabinet": a subject, a preposition, and a nearby noun that may differ in number. GPT-2 itself handles them perfectly: after a plural subject it prefers "are", after a singular one "is", in all 768 prefixes, although a nearby noun of the other number reduces its margin (the attraction effect, notebook 04 section 1).
 
-The probe reads the vector of the last token, the nearby noun, and has to tell whether the subject was singular or plural. For the control task, each subject word gets a random but fixed label. Both probes are trained on prefixes with "to the" and "near the" and tested on prefixes with "behind the", so the test sentences are new but the words are not.
+The probe reads the vector of the last token, the nearby noun, and has to tell whether the subject was singular or plural. For the control task, each of the 32 subject words (key, keys, door, doors …) gets a random but fixed label. One design detail matters: the random labels are balanced within the singular words and within the plural words. Otherwise a draw could happen to give most plural words label B, and a probe that reads only subject number would score above chance on the control task without memorising anything. Both probes are trained on prefixes with "to the" and "near the" and tested on prefixes with "behind the", so the test sentences are new but the words are not.
 
-At layer 6, the logistic probe is perfect on the real task and reaches .73 on the control task: selectivity .27. The MLP probe is equally good on the real task, but reaches .89 on the control task: selectivity only .10. The same holds at layer 8. The MLP's extra power buys nothing on the real task; it only buys the ability to memorise meaningless labels. This mirrors the pattern Hewitt and Liang reported for part-of-speech probes on another model, and it is the reason to prefer simple probes and to report a control.
+Both probes are perfect on the real task. On the control task, averaged over 10 random label draws, the logistic probe reaches .74 and the MLP .76: selectivity .26 and .23. The same holds at layer 8. Two lessons follow. First, both probes can learn meaningless word labels far above chance, so the vectors at the last position carry a lot of information about which subject word was used; a high real-task accuracy alone would overstate how much the probe tells us about number. Second, the spread between label draws is large, from about .5 to over .9, so a single draw can make either probe look more selective. Report the mean over several draws.
 
-The exercise asks you to shrink the MLP and watch its selectivity rise.
+Hewitt and Liang found a clear advantage for simpler probes on part-of-speech tagging with many word types. With only 32 word types, this small task does not show a clear difference. The exercise varies the size of the MLP.
 -->
 
 ---

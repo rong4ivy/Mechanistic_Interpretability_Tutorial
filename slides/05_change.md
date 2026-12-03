@@ -551,9 +551,9 @@ Accuracy of *are/is* on prefixes with **new** subject nouns (before: **1.00**)
 <!--
 Directional ablation and erasure on GPT-2 small, with subject number. The measure is how often GPT-2 prefers the correct verb form on prefixes with new subject nouns; without intervention it is always right.
 
-First row: remove the subject-number direction, the mass-mean direction built at each layer, from every layer and every position. Agreement falls to .50, chance. Second row: a random direction removed in the same way changes nothing. So the model uses something along this direction to choose the verb.
+First row: remove the subject-number direction, the mass-mean direction built at each layer, from every layer and every position. Agreement falls to .50, chance. The last row is the control: a random direction removed in the same way, at every layer or at layer 8 only, changes nothing. So the model uses something along this direction to choose the verb.
 
-The next rows use LEACE, a method that removes everything a linear probe could use to read a concept, explained on the next slide. Erased at layer 6 only, at every position, no linear probe can read subject number at the last token any more: probe accuracy is .50. Yet agreement is untouched. Erased at layer 8 only, agreement falls to .76.
+The two middle rows use LEACE, a method that removes everything a linear probe could use to read a concept, explained on the next slide. Erased at layer 6 only, at every position, no linear probe can read subject number at the last token any more: probe accuracy is .50. Yet agreement is untouched. Erased at layer 8 only, agreement falls to .76.
 
 Why does erasure at layer 6 not hurt? The erasure was fitted on the last token's vectors. Patching showed that at layer 6 the subject's number still sits mainly on the subject's own position, and later attention layers can move it to the last position again. Unreadable by a probe at one place and layer does not mean gone from the model. A claim that a concept is "erased" needs to say where, and is only tested by the behaviour.
 -->

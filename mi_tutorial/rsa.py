@@ -34,9 +34,12 @@ def mantel_test(rdm_a, rdm_b, n_perm: int = 5000, seed: int = 0) -> tuple[float,
     The item labels of ``rdm_b`` are shuffled ``n_perm`` times. The pairs of a distance matrix
     are not independent, so an ordinary correlation p-value would be too small.
     p = (number of shuffles with a score ≥ the observed one + 1) / (n_perm + 1).
+    If the score is undefined (NaN, e.g. a constant matrix), p is NaN too.
     """
     A, B = np.asarray(rdm_a, dtype=float), np.asarray(rdm_b, dtype=float)
     r = rsa_score(A, B)
+    if np.isnan(r):
+        return r, float("nan")            # e.g. a constant distance matrix: no test possible
     rng = np.random.default_rng(seed)
     a = _upper(A)
     count = 0
