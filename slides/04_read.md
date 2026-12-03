@@ -634,7 +634,7 @@ So the two classic axes of human emotion appear as the two largest directions of
 
 **Chinese kinship terms** (祖母, 外祖母, 伯父, 舅舅 …)
 - Expected: PC1 = a kinship feature (generation, sex, lineal/collateral …)
-- In GPT-2: PC1 and PC2 correlate with **how many tokens** each word is split into, |*r*| ≈ .5
+- In GPT-2: PC1 and PC2 correlate with **how many tokens** each word is split into, |*r*| ≈ .45
 
 </div>
 </div>
@@ -648,7 +648,7 @@ Now the other kind of surprise: the largest direction of variation need not be t
 
 On the left, the valence events of this tutorial in GPT-2 at layer 6, the same vectors from which a mass-mean probe ordered 9 of 10 new pairs correctly. PCA on them gives a PC1 that explains 24 percent of the variance but correlates only .08 with valence. Valence is clearly in the vectors, but it is not the largest difference between them: other differences, plausibly the topics of the events, are bigger. PC1 correlates weakly with sentence length. A PCA plot of these vectors would show no valence split, and someone relying on it alone would conclude that there is none.
 
-On the right, a case where the biggest axis is an artefact. Chinese kinship terms such as 祖母 (father's mother), 外祖母 (mother's mother), 伯父 (father's elder brother) and 舅舅 (mother's brother) can be described by about six features from anthropology: generation, sex, lineal versus collateral, and so on. One would hope that PC1 matches one of them. In an analysis of this kind, PC1 instead tracked how many tokens each word is split into. GPT-2's byte-level tokenizer splits each Chinese character into several pieces, from 3 to 8 tokens for these words, and in notebook 04 the first two components correlate with this token count at about .5.
+On the right, a case where the biggest axis is an artefact. Chinese kinship terms such as 祖母 (father's mother), 外祖母 (mother's mother), 伯父 (father's elder brother) and 舅舅 (mother's brother) can be described by about six features from anthropology: generation, sex, lineal versus collateral, and so on. One would hope that PC1 matches one of them. In an analysis of this kind, PC1 instead tracked how many tokens each word is split into. GPT-2's byte-level tokenizer splits each Chinese character into several pieces, from 3 to 8 tokens for these words, and in notebook 04 the first two components correlate with this token count at about .45.
 
 The lesson: before testing your hypothesis, look at what the main axes track, and include boring variables such as length, frequency and token count.
 -->
