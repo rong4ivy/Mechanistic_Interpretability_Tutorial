@@ -150,3 +150,9 @@ code { font-size: .88em; }
 .refs p { margin: 0 0 4px; break-inside: avoid; }
 .rung { display: inline-block; padding: 1px 9px; border-radius: 10px; font-size: .8em; background: #0f2e4c; color: #fff; }
 .pointer { font-size: 15px; color: var(--muted); margin-top: 8px; }
+
+/* Token highlighting and small helpers (from the author's language-model deck) */
+svg text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.tok { color: var(--ink); font-weight: 400; display: inline-block; font-family: Menlo, Consolas, monospace; font-size: .82em; padding: 0 5px; margin: 1px 1px; border-radius: 4px; line-height: 1.45; }
+.tok.a { background: #cfe0f0; } .tok.b { background: #f3dcc3; } .tok.c { background: #dfe4ea; } .tok.n { background: #0f2e4c; color: #fff; }
+

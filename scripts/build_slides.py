@@ -60,7 +60,8 @@ def split_slides(md: str) -> list[tuple[str, str]]:
 
 
 def _marp(args: list[str]) -> None:
-    subprocess.run(MARP + ["--theme-set", str(THEME), "--allow-local-files", *args], check=True)
+    subprocess.run(MARP + ["--theme-set", str(THEME), "--html", "--allow-local-files", *args],
+                   check=True, stdin=subprocess.DEVNULL)
 
 
 def _notes_html(text: str) -> str:
@@ -73,7 +74,7 @@ def build(deck: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     stem = deck.stem
     _marp([str(deck), "--pdf", "-o", str(out / f"{stem}.pdf")])
-    _marp([str(deck), "--html", "-o", str(out / f"{stem}.html")])
+    _marp([str(deck), "-o", str(out / f"{stem}.html")])
     img_dir = out / f"{stem}_images"
     img_dir.mkdir(exist_ok=True)
     _marp([str(deck), "--images", "png", "-o", str(img_dir / f"{stem}.png")])
