@@ -372,7 +372,7 @@ The honest reporting of a failed criterion is part of what makes this a good mod
 24 prompts, 4 templates; clean 2.70, ABC 0.25
 
 - **9.9** alone restores **70%**: a **name mover** in Wang et al.
-- 9.6, 10.0: name movers, 14–15%
+- 10.6 (a backup name mover) 19%; 9.6, 10.0 (name movers) 14–15%
 - **10.7: −34%**: a **negative** name mover, which pushes **against** the answer
 - Each patch: one head, all positions
 
@@ -386,7 +386,7 @@ The same kind of patching on GPT-2 small in the notebook, on a small scale: 24 I
 
 Each cell of the map is one head, labelled block.head as in Wang and colleagues. The value is the share of the difference restored when that head's output, at every position, is copied from the IOI run into the ABC run.
 
-One head stands out: 9.9 alone restores 70 percent. Wang and colleagues call it a name mover, a head that attends from the last position to the indirect object and copies the name to the output. Two other name movers, 9.6 and 10.0, restore 14 and 15 percent. And one head has a large negative value: 10.7 restores minus 34 percent, so it pushes against the correct answer. Wang and colleagues found such negative name movers too, in 10.7 and 11.10; one explanation is that they make the model less overconfident.
+One head stands out: 9.9 alone restores 70 percent. Wang and colleagues call it a name mover, a head that attends from the last position to the indirect object and copies the name to the output. Two other name movers, 9.6 and 10.0, restore 14 and 15 percent, and 10.6, which Wang and colleagues list as a backup name mover, 19 percent. And one head has a large negative value: 10.7 restores minus 34 percent, so it pushes against the correct answer. Wang and colleagues found such negative name movers too, in 10.7 and 11.10; one explanation is that they make the model less overconfident.
 
 A small run on 24 prompts reproduces the main heads of the published circuit, which is a good check that the notebook's patching code does what it should.
 -->
