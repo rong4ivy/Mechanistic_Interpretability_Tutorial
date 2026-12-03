@@ -8,3 +8,4 @@ __pycache__/
 slides/build/
 *.pt
 .superpowers/
+docs/superpowers/
