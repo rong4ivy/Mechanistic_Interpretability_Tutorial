@@ -30,5 +30,7 @@ jobs:
         run: pytest -m slow
       - name: Slide checks
         run: python scripts/check_slides.py slides/
+      - name: Links in Markdown files
+        run: python scripts/check_links.py
       - name: Notebooks (core and solutions)
         run: pytest --nbmake --nbmake-timeout=900 notebooks/*/core.ipynb notebooks/*/solutions.ipynb

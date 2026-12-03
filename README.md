@@ -1,3 +1,56 @@
-# Mechanistic Interpretability Tutorial
+# Looking Inside a Language Model
 
-Work in progress. See docs/superpowers/specs/ for the design.
+**A hands-on tutorial in mechanistic interpretability: record, read and change what a language model computes, and learn what each method can and cannot show.**
+
+Most tutorials on interpretability teach *how to run* a method. This one also teaches *what a result licenses*: every unit pairs a method with its controls and ends with a table that sorts each claim by the kind of evidence behind it (association, intervention, counterfactual). The core notebooks run on an ordinary laptop with GPT-2 small; extended notebooks repeat classic published results on larger open models on a free Colab GPU.
+
+Two running examples connect all units:
+
+- **Valence** — *We won the final. Now I feel* → *happy* or *sad*?
+- **Subject–verb agreement** — *The keys to the cabinet* → *is* or *are*?
+
+## Learning path
+
+Each unit has a slide deck with written notes (ideas, no code) and notebooks (code, no new ideas).
+
+| # | Unit | Question | Slides | Notebooks |
+|---|---|---|---|---|
+| 00 | Introduction | What is mechanistic interpretability, and how to use this tutorial | [deck](slides/00_introduction.md) | — |
+| 01 | The Transformer | How does a model turn tokens into a next-token probability? | [deck](slides/01_transformer.md) | [core](notebooks/01_transformer/core.ipynb) · [exercises](notebooks/01_transformer/exercises.ipynb) · [solutions](notebooks/01_transformer/solutions.ipynb) |
+| 02 | Getting at activations | What is an activation, and how do we record it? | [deck](slides/02_activations.md) | [core](notebooks/02_activations/core.ipynb) · [exercises](notebooks/02_activations/exercises.ipynb) · [solutions](notebooks/02_activations/solutions.ipynb) |
+| 03 | Look | What does each layer "think"? Logit lens, direct logit attribution, attention patterns | coming | coming |
+| 04 | Read | What information is in the activations? Probes and controls, PCA, RSA | coming | coming |
+| 05 | Change | Does the model use it? Steering, patching, ablation, concept erasure | coming | coming |
+| 06 | Frontier | Features, superposition, sparse autoencoders | coming | coming |
+| 07 | Capstone | One question from start to finish, then a project of your own | coming | coming |
+
+Every notebook has an **Open in Colab** badge at the top. Slides render on GitHub as Markdown; PDF, HTML and a slides-plus-notes handout can be built locally (see [SETUP.md](SETUP.md)).
+
+## Supporting material
+
+- [MATH_PRIMER.md](MATH_PRIMER.md) — the little linear algebra and probability the tutorial uses, one screen per idea
+- [GLOSSARY.md](GLOSSARY.md) — every technical term, with the unit where it first appears
+- [CHECKLIST.md](CHECKLIST.md) — questions to answer before writing any conclusion
+- [FIGURES.md](FIGURES.md) — source of every figure that was not made by this repository's code
+
+## Running it
+
+```bash
+git clone https://github.com/rong4ivy/Mechanistic_Interpretability_Tutorial
+cd Mechanistic_Interpretability_Tutorial
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev,tl,nnsight]"
+jupyter lab notebooks/01_transformer/core.ipynb
+```
+
+Details, Colab, and building the slides: [SETUP.md](SETUP.md).
+
+The small package `mi_tutorial/` holds the helper functions the notebooks share (loading a model, recording activations, pooling words, the logit lens, …). Each function is short, documented and tested (`pytest`).
+
+## Licences
+
+Code is released under the [MIT licence](LICENSE). Slides, notes and written documentation are released under [CC BY 4.0](LICENSE-CONTENT). Figures reproduced from published papers keep their original copyright; each is cited on its slide and listed in [FIGURES.md](FIGURES.md).
+
+## Acknowledgements
+
+The tutorial grew out of a university course on language models and cognition. It draws on, and points readers onward to, [Learn Mechanistic Interpretability](https://learnmechinterp.com/), the [ARENA](https://github.com/callummcdougall/ARENA_3.0) interpretability exercises, the EMNLP 2026 tutorial [Causal Foundations for Interpretability](https://causality4mechinterp.github.io/), [TransformerLens](https://github.com/TransformerLensOrg/TransformerLens), [nnsight](https://nnsight.net/) and [Neuronpedia](https://www.neuronpedia.org/).
