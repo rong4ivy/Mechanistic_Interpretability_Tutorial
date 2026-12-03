@@ -1,0 +1,31 @@
+positive,negative,split
+We won the final,We lost the final,train
+I passed the exam,I failed the exam,train
+She accepted my proposal,She rejected my proposal,train
+The surgery went well,The surgery went badly,train
+My friends remembered my birthday,My friends forgot my birthday,train
+I found my lost wallet,I lost my wallet again,train
+The company hired me,The company fired me,train
+Our team got the award,Our team missed the award,train
+The doctor said I am healthy,The doctor said I am sick,train
+My paper was accepted,My paper was rejected,train
+The concert was wonderful,The concert was terrible,train
+My dog came home safe,My dog never came home,train
+I got the scholarship,I lost the scholarship,train
+The holiday was perfect,The holiday was a disaster,train
+The flight landed safely,The flight crashed,train
+My parents praised my work,My parents criticised my work,train
+The test results were good,The test results were bad,train
+I won the lottery,I lost all my savings,train
+Our baby slept all night,Our baby cried all night,train
+The interview went great,The interview went horribly,train
+My sister had a healthy baby,My sister lost her baby,test
+The bank approved my loan,The bank refused my loan,test
+Everyone laughed at my joke,Everyone laughed at me,test
+The storm missed our town,The storm destroyed our town,test
+My grandfather recovered,My grandfather passed away,test
+I finally got my visa,My visa was denied,test
+My best friend is visiting,My best friend is moving away,test
+The fire was put out quickly,The fire burned our house down,test
+My cat had kittens,My cat was hit by a car,test
+I made the team,I was cut from the team,test

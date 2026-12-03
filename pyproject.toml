@@ -29,6 +29,9 @@ dev = ["pytest==9.2.0", "nbmake==1.5.5", "jupyter==1.1.1", "nbformat==5.11.1", "
 [tool.setuptools]
 packages = ["mi_tutorial"]
 
+[tool.setuptools.package-data]
+mi_tutorial = ["datasets/*.csv"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = ["slow: downloads GPT-2 small (about 500 MB on first run)"]
