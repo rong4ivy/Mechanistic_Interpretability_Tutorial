@@ -115,3 +115,19 @@ def cosine_matrix(X: torch.Tensor) -> torch.Tensor:
 def activation_bytes(n_texts: int, n_layers: int, d_model: int, dtype=torch.float32) -> int:
     """Memory needed to store one vector per text and layer."""
     return n_texts * n_layers * d_model * torch.tensor([], dtype=dtype).element_size()
+
+
+@torch.no_grad()
+def logit_lens(model, tok, text: str, position: int = -1, k: int = 1) -> list[list[str]]:
+    """Ask every layer for its best guesses of the next token (the logit lens).
+
+    Each layer's vector at ``position`` goes through the final LayerNorm and the
+    unembedding. The last layer already has the LayerNorm applied (see
+    ``hidden_states``), so it is not applied a second time.
+    Returns one list of ``k`` token strings per layer, embedding first.
+    """
+    H = hidden_states(model, tok, text)[:, position].to(model.device)   # [layers+1, d]
+    n = H.shape[0] - 1
+    normed = torch.cat([model.transformer.ln_f(H[:n]), H[n:]])
+    logits = model.lm_head(normed)
+    return [[tok.decode([i]) for i in row] for row in logits.topk(k).indices.tolist()]

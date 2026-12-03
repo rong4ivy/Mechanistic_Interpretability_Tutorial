@@ -79,3 +79,20 @@ def test_center_and_cosine():
 def test_activation_bytes():
     assert activation_bytes(1000, 13, 768) == 1000 * 13 * 768 * 4
     assert activation_bytes(1000, 13, 768, torch.float16) == 1000 * 13 * 768 * 2
+
+
+def test_logit_lens_last_layer_matches_model_output(mt):
+    from mi_tutorial.activations import logit_lens
+    m, tok = mt
+    text = "The cat sat on the"
+    lens = logit_lens(m, tok, text, k=1)
+    assert len(lens) == m.config.n_layer + 1
+    top = m(**tok(text, return_tensors="pt")).logits[0, -1].argmax().item()
+    assert lens[-1][0] == tok.decode(top)
+
+
+@pytest.mark.slow
+def test_logit_lens_gpt2_paris_at_end():
+    from mi_tutorial.activations import logit_lens
+    m, tok = load_model("gpt2")
+    assert logit_lens(m, tok, "The Eiffel Tower is located in the city of")[-1][0] == " Paris"
