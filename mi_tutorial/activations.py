@@ -137,8 +137,7 @@ def logit_lens(model, tok, text: str, position: int = -1, k: int = 1) -> list[li
     ``hidden_states``), so it is not applied a second time.
     Returns one list of ``k`` token strings per layer, embedding first.
     """
-    H = hidden_states(model, tok, text)[:, position].to(model.device)   # [layers+1, d]
-    n = H.shape[0] - 1
-    normed = torch.cat([model.transformer.ln_f(H[:n]), H[n:]])
-    logits = model.lm_head(normed)
+    from .lens import lens_logits          # local import: lens builds on this module
+
+    logits = lens_logits(model, tok, text, position)
     return [[tok.decode([i]) for i in row] for row in logits.topk(k).indices.tolist()]
