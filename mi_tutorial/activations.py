@@ -11,7 +11,8 @@ import torch
 def hidden_states(model, tok, text: str) -> torch.Tensor:
     """All residual-stream vectors for one text: ``[n_layers + 1, seq_len, d_model]``.
 
-    Index 0 is the embedding (token + position). Index ``i`` is the output of block ``i``.
+    Index 0 is the embedding (token + position); index ``l`` (1–12 in GPT-2 small) is the
+    output of block ``model.transformer.h[l - 1]`` (blocks are numbered from 0 in code).
     Careful: in Hugging Face GPT-2 the **last** entry already has the final LayerNorm
     (``ln_f``) applied, unlike all the others.
     """
@@ -54,17 +55,26 @@ def last_token_vectors(model, tok, texts: list[str], layer: int | None = None,
                        batch_size: int = 16) -> torch.Tensor:
     """The vector of each text's last real token.
 
-    Returns ``[n_texts, n_layers + 1, d_model]``, or ``[n_texts, d_model]`` for one ``layer``.
-    Texts are run in padded batches; the attention mask tells us where each text ends,
-    so the result is the same as running every text on its own.
+    Returns ``[n_texts, n_layers + 1, d_model]``, or ``[n_texts, d_model]`` for one ``layer``
+    (``layer`` indexes ``hidden_states``: 0 = embeddings, ``l`` = output of block ``h[l-1]``;
+    the last state already includes the final LayerNorm).
+    Texts are run in batches padded on the right; the attention mask tells us where each
+    text ends, so the result equals running every text on its own, up to float error
+    (about 1e-4 for GPT-2 small). A tokenizer set to pad on the left is padded on the right
+    for this call and restored afterwards.
     """
-    rows = []
-    for start in range(0, len(texts), batch_size):
-        enc = tok(texts[start:start + batch_size], return_tensors="pt", padding=True).to(model.device)
-        out = model(**enc, output_hidden_states=True)
-        H = torch.stack(out.hidden_states, dim=1)            # [batch, layers+1, seq, d]
-        last = enc["attention_mask"].sum(1) - 1               # right padding
-        rows.append(H[torch.arange(H.shape[0]), :, last].cpu())
+    side = tok.padding_side
+    tok.padding_side = "right"
+    try:
+        rows = []
+        for start in range(0, len(texts), batch_size):
+            enc = tok(texts[start:start + batch_size], return_tensors="pt", padding=True).to(model.device)
+            out = model(**enc, output_hidden_states=True)
+            H = torch.stack(out.hidden_states, dim=1)            # [batch, layers+1, seq, d]
+            last = enc["attention_mask"].sum(1) - 1               # right padding
+            rows.append(H[torch.arange(H.shape[0]), :, last].cpu())
+    finally:
+        tok.padding_side = side
     V = torch.cat(rows)
     return V if layer is None else V[:, layer]
 
@@ -79,7 +89,9 @@ def word_vector(model, tok, word: str, frames: list[str], layer: int,
                 pooling: str = "mean") -> torch.Tensor:
     """One vector for ``word``: put it into each carrier frame, pool its tokens, average frames.
 
-    Each frame contains ``{}`` where the word goes, e.g. ``"I saw the {} yesterday."``.
+    Each frame contains exactly one ``{}`` where the word goes, e.g. ``"I saw the {} yesterday."``.
+    The word's tokens are those that overlap the slot, so other occurrences of the same
+    letters elsewhere in the frame do not matter. ``layer`` indexes ``hidden_states``.
     ``pooling="mean"`` averages the word's tokens; ``"last"`` takes its last token.
     """
     if pooling not in ("mean", "last"):
@@ -88,12 +100,11 @@ def word_vector(model, tok, word: str, frames: list[str], layer: int,
     for frame in frames:
         if frame.count("{}") != 1:
             raise ValueError(f"no placeholder '{{}}' (or more than one) in frame {frame!r}")
-        text = frame.replace("{}", word)
-        if text.count(word) != 1:
-            raise ValueError(f"{word!r} occurs {text.count(word)} times in {text!r}; "
-                             "the word's position would be ambiguous")
         start = frame.index("{}")
+        text = frame[:start] + word + frame[start + 2:]
         positions = _word_token_positions(tok, text, start, start + len(word))
+        if not positions:
+            raise ValueError(f"no tokens found for {word!r} in {text!r}")
         H = hidden_states(model, tok, text)[layer]            # [seq, d]
         span = H[positions]
         vectors.append(span.mean(0) if pooling == "mean" else span[-1])

@@ -101,7 +101,7 @@ Finer places exist too: the output of a single attention head, the 3,072 neurons
 
 | Object | Shape for one sentence of 5 tokens | Note |
 |---|---|---|
-| hidden states | 13 × (1, 5, 768) | index 0 = embeddings, index ℓ = after block ℓ |
+| hidden states | 13 × (1, 5, 768) | index 0 = embeddings, index ℓ = after the first ℓ blocks |
 | one layer, one token | 768 | the vector most methods use |
 | attention pattern, one layer | (1, 12, 5, 5) | heads × query position × key position |
 | MLP neurons, one layer | (1, 5, 3,072) | inside the MLP, before it projects back |
@@ -112,7 +112,7 @@ Finer places exist too: the output of a single attention head, the 3,072 neurons
 <!--
 Most mistakes with activations are shape mistakes, so it helps to know the shapes by heart.
 
-Hidden states come as thirteen tensors, one per position in the residual stream: index 0 is the embedding, and index l is the stream after block l. Each has the shape batch by positions by 768. For one sentence of five tokens, that is one by five by 768. Most methods then pick one layer and one token, which leaves a single vector of 768 numbers.
+Hidden states come as thirteen tensors, one per position in the residual stream: index 0 is the embedding, and index l is the stream after the first l blocks. In code the blocks are numbered from 0, so index l is the output of block h[l−1]; "layer l" in this tutorial always means index l. Each has the shape batch by positions by 768. For one sentence of five tokens, that is one by five by 768. Most methods then pick one layer and one token, which leaves a single vector of 768 numbers.
 
 The attention pattern of one layer has one table per head: twelve heads, each with five query positions and five key positions. The MLP neurons are the 3,072 numbers inside each MLP. The logits have a score for every vocabulary token at every position, not only the last one, because the model predicts the next token at each position at the same time.
 
@@ -187,7 +187,7 @@ The word's own tokens are the choice when the question is about how a word is re
 
 The mean over all tokens of a sentence gives a rough summary and is common in sentence classification, but it mixes the vectors of very different words.
 
-A practical trap: when sentences of different lengths are run together in a batch, the shorter ones are padded with filler tokens. The last slot is then a filler, not the sentence's last real token. The helper in the notebooks uses the attention mask to find each sentence's true last token; the notebook checks that batched and single runs give identical vectors.
+A practical trap: when sentences of different lengths are run together in a batch, the shorter ones are padded with filler tokens. The last slot is then a filler, not the sentence's last real token. The helper in the notebooks uses the attention mask to find each sentence's true last token; the notebook checks that batched and single runs give the same vectors, up to tiny floating-point differences (about one in ten thousand).
 -->
 
 ---
@@ -396,7 +396,7 @@ The core notebooks of this tutorial use plain hooks, because then nothing is hid
 | Decision | Example |
 |---|---|
 | model and version | GPT-2 small (124M), Hugging Face `gpt2` |
-| where in the block | residual stream after block ℓ |
+| where in the block | residual stream after the first ℓ blocks |
 | which layer(s), chosen how | all 13, reported as a curve |
 | which position | last token of *Now I feel* |
 | multi-token words | mean of the word's tokens; checked with last token |

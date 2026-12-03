@@ -27,7 +27,7 @@ We follow one sentence on its way through GPT-2 small: from raw text to token ID
 
 Two ideas matter most for the rest of the tutorial. First, the model keeps one running vector per token, the residual stream, and every layer reads from it and adds to it. Second, attention weights alone do not explain what the model does. The deck ends with both.
 
-The notebook for this deck checks every number by recomputing the model's steps by hand from its weights and comparing them with the model's own output.
+The notebook for this deck recomputes the model's steps by hand from its weights, compares them with the model's own output, and reproduces the GPT-2 numbers shown on the slides.
 -->
 
 ---
@@ -247,7 +247,7 @@ $$x_i = \text{token embedding}(\text{ID}_i) + \text{position embedding}(i)$$
 </div>
 <div>
 
-<img class="fig" src="figures/w3_position.png" style="width:96%">
+<img class="fig" src="figures/fig01_position.png" style="width:96%">
 <p class="small muted center">Each row: one position's vector. Smooth stripes: nearby positions get similar vectors</p>
 
 </div>
@@ -338,11 +338,11 @@ Two things to notice. The score table grows with the square of the sequence leng
 
 # The causal mask in real weights: only look back
 
-<img class="fig" src="figures/w3_attention.png" style="height:300px">
+<img class="fig" src="figures/fig01_attention.png" style="height:300px">
 
 Row = position attending · column = attended to · blank above the diagonal = masked
 
-<p class="small muted">Mean of 12 heads. Layer 12 puts much weight on <em>The</em>: a pattern, not yet an explanation. BERT has no such mask.</p>
+<p class="small muted">Mean of 12 heads. The last block puts much weight on <em>The</em>: a pattern, not yet an explanation. BERT has no such mask.</p>
 
 <!--
 These are GPT-2's real attention weights for "The keys to the cabinet", averaged over the twelve heads of a layer.
@@ -450,7 +450,7 @@ $$\text{MLP}(x)=W_2\,f(W_1 x)\qquad 768\to 3{,}072\to 768\qquad f:\text{ a non-l
 </div>
 <div>
 
-<img class="fig" src="figures/w3_parameters.png" style="width:100%">
+<img class="fig" src="figures/fig01_parameters.png" style="width:100%">
 
 </div>
 </div>
@@ -518,7 +518,7 @@ This difference of two logits, the logit difference, is the measure used through
 
 <div class="warning">Closed models (GPT-4 and later): architecture and training data <strong>not disclosed</strong>.</div>
 
-<div class="pointer">→ Notebook 01, section 6: read these numbers from the models' configuration files</div>
+<div class="pointer">→ Notebook 01, section 6: read such numbers from the models' configuration files</div>
 
 <!--
 Newer models use the same blueprint with bigger numbers. All rows come from the public configuration files of the models.
@@ -565,7 +565,7 @@ If the page does not load, the diagram on the "whole model at a glance" slide sh
 
 # Attention weights are not an explanation
 
-Last position (*cabinet*), layer 12, mean of 12 heads:
+Last position (*cabinet*), last block, mean of 12 heads:
 
 | The | keys | to | the | cabinet |
 |---:|---:|---:|---:|---:|
@@ -648,5 +648,5 @@ The difference between the logits of two answers, such as "are" and "is", is the
 
 And attention maps can suggest where to look, but whether the model uses some information can only be tested by changing it.
 
-The core notebook for this deck recomputes each of these steps by hand from GPT-2's weights and checks every number against the model; the exercises ask you to find an attention head with a simple job of its own.
+The core notebook for this deck recomputes each of these steps by hand from GPT-2's weights and checks the GPT-2 numbers on these slides against the model; the exercises ask you to find an attention head with a simple job of its own.
 -->

@@ -40,7 +40,7 @@ Short definitions of the terms used in the tutorial, with the unit where each fi
 
 **Intervention** — changing activations while the model runs and observing the effect on its output; the kind of evidence that can show the model *uses* some information. *(00)*
 
-**Layer, block** — one of the repeated units of a Transformer, containing attention and an MLP. GPT-2 small has 12. "Layer ℓ" in this tutorial means the residual stream after block ℓ. *(01)*
+**Layer, block** — one of the repeated units of a Transformer, containing attention and an MLP. GPT-2 small has 12. In code the blocks are numbered from 0 (`h[0]` … `h[11]`). "Layer ℓ" in this tutorial means the residual stream after the first ℓ blocks, `hidden_states[ℓ]`: layer 0 is the embedding, layer 12 the final state. *(01)*
 
 **LayerNorm** — a step that rescales each vector so that its numbers stay in a workable range; applied before attention and the MLP in each block, and once at the end. *(01)*
 

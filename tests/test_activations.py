@@ -64,8 +64,8 @@ def test_word_vector_pooling_and_errors(mt):
     assert not torch.allclose(mean_v, last_v)
     with pytest.raises(ValueError, match="no placeholder"):
         word_vector(m, tok, "cat", ["I saw a cat."], layer=1)
-    with pytest.raises(ValueError, match="cat"):
-        word_vector(m, tok, "cat", ["{} and cat"], layer=1)
+    with pytest.raises(ValueError, match="placeholder"):
+        word_vector(m, tok, "cat", ["{} and {}"], layer=1)
 
 
 def test_center_and_cosine():
@@ -96,3 +96,41 @@ def test_logit_lens_gpt2_paris_at_end():
     from mi_tutorial.activations import logit_lens
     m, tok = load_model("gpt2")
     assert logit_lens(m, tok, "The Eiffel Tower is located in the city of")[-1][0] == " Paris"
+
+
+def test_word_vector_whole_word_inside_other_words(mt):
+    # "he" occurs inside "the", "art" inside "Start": the slot position defines the word, no error
+    m, tok = mt
+    assert word_vector(m, tok, "he", ["I saw the {} yesterday."], layer=1).shape == (m.config.n_embd,)
+    assert word_vector(m, tok, "art", ["Start the {} now."], layer=1).shape == (m.config.n_embd,)
+
+
+def test_word_vector_uses_the_slot_not_a_repeat_later(mt):
+    # the slot is the first word; a causal model's vector there ignores what follows
+    m, tok = mt
+    a = word_vector(m, tok, "cat", ["{} and cat"], layer=1)
+    b = word_vector(m, tok, "cat", ["{} and dog"], layer=1)
+    assert torch.allclose(a, b, atol=1e-5)
+
+
+def test_last_token_vectors_safe_with_left_padding_tokenizer(mt):
+    m, tok = mt
+    texts = ["Hi", "The cat sat on the mat today"]
+    expected = [last_token_vectors(m, tok, [t])[0] for t in texts]
+    tok.padding_side = "left"
+    try:
+        got = last_token_vectors(m, tok, texts, batch_size=2)
+        assert tok.padding_side == "left"                      # caller's setting restored
+    finally:
+        tok.padding_side = "right"
+    for g, e in zip(got, expected):
+        assert torch.allclose(g, e, atol=1e-5)
+
+
+@pytest.mark.slow
+def test_batched_equals_single_gpt2_up_to_float_error():
+    m, tok = load_model("gpt2")
+    texts = ["Hi", "The cat sat on the mat today", "A dog"]
+    batched = last_token_vectors(m, tok, texts, batch_size=3)
+    for i, t in enumerate(texts):
+        assert torch.allclose(batched[i], last_token_vectors(m, tok, [t])[0], atol=1e-3)
