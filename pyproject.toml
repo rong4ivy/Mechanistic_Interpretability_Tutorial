@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mi_tutorial"
+version = "0.1.0"
+description = "Helpers for the Mechanistic Interpretability Tutorial: record, read and change the activations of a language model."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "rong4ivy" }]
+# torch / numpy / pandas / matplotlib use ranges so that Colab's preinstalled versions are kept;
+# libraries whose APIs the notebooks depend on are pinned exactly.
+dependencies = [
+  "torch>=2.4,<3",
+  "numpy>=1.26,<3",
+  "pandas>=2.2,<4",
+  "matplotlib>=3.8,<4",
+  "transformers==5.23.0",
+  "scikit-learn==1.9.1",
+]
+
+[project.optional-dependencies]
+tl = ["transformer-lens==4.4.1"]
+nnsight = ["nnsight==0.8.4"]
+dev = ["pytest==9.2.0", "nbmake==1.5.5", "jupyter==1.1.1", "nbformat==5.11.1", "pyyaml==6.0.4"]
+
+[tool.setuptools]
+packages = ["mi_tutorial"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: downloads GPT-2 small (about 500 MB on first run)"]

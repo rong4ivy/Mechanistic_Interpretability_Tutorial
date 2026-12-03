@@ -1,0 +1,13 @@
+Slides, slide notes and written documentation in this repository
+(slides/, *.md files outside the code, and the prose cells of the notebooks)
+are licensed under the Creative Commons Attribution 4.0 International licence
+(CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+
+Copyright (c) 2026 rong4ivy
+
+Exception: figures taken from published papers keep their original copyright
+and licence. Each one is listed with its source in FIGURES.md and cited on the
+slide where it appears. They are not covered by this licence.
+
+Code (mi_tutorial/, scripts/, code/, tests/, and the code cells of the
+notebooks) is licensed under the MIT licence in LICENSE.
