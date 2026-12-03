@@ -11,7 +11,7 @@ Two running examples connect all units:
 
 ## About this project
 
-This tutorial began as part of a university course I teach on language models and cognition. The lectures and lab sessions have since been extended into a self-contained resource: every slide comes with written notes for self-study, every number on a slide is reproduced by a notebook, and no course context is needed to follow it.
+This tutorial began as part of an advanced seminar for graduate students on language models and cognition that I teach at the University of Tübingen. The seminar's lectures and lab sessions have since been extended into a self-contained resource: every slide comes with written notes for self-study, every number on a slide is reproduced by a notebook, and no course context is needed to follow it.
 
 The aim is to help more people understand mechanistic interpretability: what it means to look inside a language model, how the main methods work, and how to tell what a result does and does not show. It is written for anyone curious about how language models work, including students, researchers from linguistics, psychology and cognitive science, and engineers new to the field. Some Python helps; no prior interpretability knowledge is assumed.
 
