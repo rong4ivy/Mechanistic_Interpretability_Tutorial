@@ -89,3 +89,65 @@ X - X.mean(0)           # [[0, 1], [0, -1]]: the shared 10 is gone, the vectors 
 Which mean is subtracted matters: in probing (unit 04) it must come from the training data only.
 
 *Used in:* [notebook 02](notebooks/02_activations/core.ipynb), section 5 (`center`).
+
+## 8. Projection onto a direction, and removing it
+
+For a unit vector $\hat{\mathbf v}$ (length 1), the **projection** of $\mathbf h$ onto it is the dot product $\hat{\mathbf v}^{\top}\mathbf h$: how far $\mathbf h$ points along $\hat{\mathbf v}$. A probe's score and a mass-mean "concept reading" are projections. **Removing** the direction subtracts that component and keeps everything at right angles to it:
+
+$$\mathbf h' = \mathbf h - (\hat{\mathbf v}^{\top}\mathbf h)\,\hat{\mathbf v}$$
+
+```python
+v = torch.tensor([1.0, 0.0])            # unit direction
+h = torch.tensor([3.0, 4.0])
+h @ v                                   # 3.0: the projection
+h - (h @ v) * v                         # [0, 4]: the direction removed, the rest kept
+```
+
+**Steering** adds a multiple of $\hat{\mathbf v}$ instead: $\mathbf h + \alpha\,s\,\hat{\mathbf v}$, with $s$ the typical vector length at that layer. **LEACE** generalises removal to every direction a linear classifier could use, after whitening the data: $\mathbf x' = \mathbf x - W^{+}PW(\mathbf x - \boldsymbol\mu)$, where $W$ whitens, $P$ projects onto the whitened class-mean differences and $W^{+}$ maps back.
+
+*Used in:* [notebook 04](notebooks/04_read/core.ipynb), section 4 (mass-mean probe); [notebook 05](notebooks/05_change/core.ipynb), sections 1 (`add_direction`), 3b (`project_out`) and 4 (`fit_leace`).
+
+## 9. The logistic function and a linear classifier
+
+The **logistic function** $\sigma(z) = 1/(1+e^{-z})$ squeezes any number into the range 0 to 1. A **logistic probe** computes a weighted sum of the activation's numbers and passes it through $\sigma$:
+
+$$P(\text{class 1} \mid \mathbf h) = \sigma(\mathbf w^{\top}\mathbf h + b)$$
+
+Training finds $\mathbf w$ and $b$ that make these probabilities match the labels. The boundary $\mathbf w^{\top}\mathbf h + b = 0$ is a straight line (in 768 dimensions, a flat hyperplane), so the probe can only use information that is **linearly** arranged.
+
+```python
+import math
+sigma = lambda z: 1 / (1 + math.exp(-z))
+sigma(0), sigma(2), sigma(-2)           # 0.5, 0.88, 0.12
+```
+
+*Used in:* [notebook 04](notebooks/04_read/core.ipynb), sections 2–3 (`probe_accuracy`).
+
+## 10. Variance and PCA
+
+The **variance** of a set of numbers is the mean squared distance from their mean: how spread out they are. For vectors, the spread differs by direction. **PCA** finds the direction with the largest spread (PC1), then the largest spread at right angles to it (PC2), and so on; each component's *explained variance ratio* is its share of the total spread.
+
+```python
+from sklearn.decomposition import PCA
+X = np.array([[0, 0], [2, 0.1], [4, -0.1], [6, 0]])     # spread mostly along x
+pca = PCA(2).fit(X)
+pca.components_[0], pca.explained_variance_ratio_     # ≈ [1, 0], [0.999, 0.001]
+```
+
+PCA uses no labels: what a component *means* is found afterwards, by correlating it with known variables, including boring ones such as length.
+
+*Used in:* [notebook 04](notebooks/04_read/core.ipynb), section 5.
+
+## 11. Rank correlation and permutation tests
+
+**Spearman's rank correlation** replaces each value by its rank and computes the ordinary correlation of the ranks. It asks whether two measures put items in the same *order*, which suits distances on different scales (model cosine distance vs perceptual colour distance).
+
+A **permutation test** asks how often chance alone gives a result as large as the real one: shuffle the labels many times and recompute. For two distance matrices over the same items, the **Mantel test** shuffles the item labels of one matrix (rows and columns together), because the pairs are not independent: each item appears in many of them.
+
+```python
+from scipy.stats import spearmanr
+spearmanr([1, 2, 3, 4], [10, 20, 40, 30]).correlation      # 0.8: one pair out of order
+# p-value of a permutation test = (1 + number of shuffles with r >= r_real) / (1 + number of shuffles)
+```
+
+*Used in:* [notebook 04](notebooks/04_read/core.ipynb), section 6 (`rsa_score`, `mantel_test`).

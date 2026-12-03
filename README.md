@@ -18,9 +18,9 @@ Each unit has a slide deck with written notes (ideas, no code) and notebooks (co
 | 00 | Introduction | What is mechanistic interpretability, and how to use this tutorial | [deck](slides/00_introduction.md) | — |
 | 01 | The Transformer | How does a model turn tokens into a next-token probability? | [deck](slides/01_transformer.md) | [core](notebooks/01_transformer/core.ipynb) · [exercises](notebooks/01_transformer/exercises.ipynb) · [solutions](notebooks/01_transformer/solutions.ipynb) |
 | 02 | Getting at activations | What is an activation, and how do we record it? | [deck](slides/02_activations.md) | [core](notebooks/02_activations/core.ipynb) · [exercises](notebooks/02_activations/exercises.ipynb) · [solutions](notebooks/02_activations/solutions.ipynb) |
-| 03 | Look | What does each layer "think"? Logit lens, direct logit attribution, attention patterns | coming | coming |
-| 04 | Read | What information is in the activations? Probes and controls, PCA, RSA | coming | coming |
-| 05 | Change | Does the model use it? Steering, patching, ablation, concept erasure | coming | coming |
+| 03 | Look | What does each layer "think"? Logit lens, direct logit attribution, attention patterns | [deck](slides/03_look.md) | [core](notebooks/03_look/core.ipynb) · [exercises](notebooks/03_look/exercises.ipynb) · [solutions](notebooks/03_look/solutions.ipynb) |
+| 04 | Read | What information is in the activations? Probes and controls, PCA, RSA | [deck](slides/04_read.md) | [core](notebooks/04_read/core.ipynb) · [exercises](notebooks/04_read/exercises.ipynb) · [solutions](notebooks/04_read/solutions.ipynb) |
+| 05 | Change | Does the model use it? Steering, patching, ablation, concept erasure | [deck](slides/05_change.md) | [core](notebooks/05_change/core.ipynb) · [exercises](notebooks/05_change/exercises.ipynb) · [solutions](notebooks/05_change/solutions.ipynb) |
 | 06 | Frontier | Features, superposition, sparse autoencoders | coming | coming |
 | 07 | Capstone | One question from start to finish, then a project of your own | coming | coming |
 

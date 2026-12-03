@@ -14,6 +14,10 @@ Sort the claim by the strongest kind of evidence behind it:
 
 - [ ] Is the claim worded no stronger than its evidence? ("can be read from" ≠ "the model uses" ≠ "the model computes it this way")
 - [ ] For an intervention: is the change specific (a random direction or a random component of the same size does not do the same)?
+- [ ] Is the rung of **each** intervention stated: steering, ablation and erasure = intervention; patching between minimal pairs = counterfactual?
+- [ ] For patching: is it stated whether **denoising** (clean → corrupt, sufficiency) or **noising** (corrupt → clean, necessity) was used?
+- [ ] For steering or directional ablation: is there a **random-direction control of the same norm**, at the same layer and strengths?
+- [ ] For a null result after ablation: could a **backup route** have compensated?
 
 ## 2. Stimuli
 

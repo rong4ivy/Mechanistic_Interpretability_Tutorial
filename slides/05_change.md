@@ -54,7 +54,7 @@ An intervention does something different. While the model is running, we set a t
 
 Only the activations change during that one run. The weights stay the same, so the model is exactly as before once the run is over. This is what distinguishes these methods from fine-tuning, which changes the model permanently.
 
-In the vocabulary of Judea Pearl's ladder of causation, used throughout this tutorial: reading methods give association, what goes with what; interventions give the second rung, what happens if we change something. The third rung, counterfactuals about a particular case, is rarely reached in interpretability.
+In the vocabulary of Judea Pearl's ladder of causation, used throughout this tutorial: reading methods give association, what goes with what; interventions give the second rung, what happens if we change something. The third rung is the counterfactual: what this particular input would have produced had one thing been different. For people this is usually out of reach, but a neural network is deterministic, so patching between two inputs can compute it exactly; this tutorial therefore files patching between minimal pairs under counterfactual evidence (see CHECKLIST.md).
 -->
 
 ---
@@ -685,11 +685,11 @@ The red box summarises decks 04 and 05 together. Information that is present nee
 | Method | New value | Shows | Key control | Evidence |
 |---|---|---|---|---|
 | **Steering** | $a + \alpha \mathbf v$ | **v** is **sufficient** to change the behaviour | random direction, dose–response | <span class="rung">intervention</span> |
-| **Patching** (denoise / noise) | value on another input | **where** a difference travels; sufficient / necessary | both directions, minimal pairs | <span class="rung">intervention</span> |
+| **Patching** (denoise / noise) | value on another input | **where** a difference travels; sufficient / necessary | both directions, minimal pairs | <span class="rung">counterfactual</span> |
 | **Attribution patching** | gradient estimate | a quick **ranking** of candidates | confirm with real patching | <span class="rung">approximation</span> |
 | **Ablation, erasure** | baseline, direction removed | **necessity** | random units, backup routes | <span class="rung">intervention</span> |
 
-**Going further:** ARENA, chapter 1 (circuits with TransformerLens) · Heimersheim &amp; Nanda (2024) on patching · deck 06: features that are not directions
+**Going further:** *Causal Foundations for Interpretability* (causality4mechinterp.github.io) · ARENA, chapter 1 (circuits with TransformerLens) · Heimersheim &amp; Nanda (2024) on patching
 
 <div class="pointer">→ Notebook 05: <code>core.ipynb</code> · <code>exercises.ipynb</code>: steer generated text, patch your own minimal pair, erase from layer ℓ upwards · <code>CHECKLIST.md</code></div>
 
@@ -698,9 +698,9 @@ The table sums up the deck.
 
 Steering adds a direction and shows that it is sufficient to change the behaviour; its controls are a random direction of the same length and a dose–response in both directions. Patching copies values from another input and shows where a difference travels; denoising tests sufficiency, noising necessity, and both rely on well-built minimal pairs. Attribution patching is an approximation of patching: good for ranking many candidates quickly, to be confirmed by real patching. Ablation and erasure replace values with a baseline or remove a direction and test necessity; their controls are random units of the same size, and their known trap is backup routes.
 
-All of these reach the second rung of Pearl's ladder: they are interventions. They tell us what happens to the output when the activations change. They do not by themselves give a full mechanistic explanation; that needs many such experiments combined, as in the IOI study.
+Steering, ablation and erasure reach the second rung of Pearl's ladder: interventions. Patching between minimal pairs goes one step further, to counterfactuals about a specific input. All of them tell us what happens to the output when the activations change. They do not by themselves give a full mechanistic explanation; that needs many such experiments combined, as in the IOI study.
 
-To go further: ARENA's first chapter teaches circuit analysis with TransformerLens, including the full IOI replication. Heimersheim and Nanda's guide covers the pitfalls of patching in more depth. Deck 06 turns to features that are not single directions.
+To go further: the Causal Foundations for Interpretability tutorial sets out the causal framing used here in full. ARENA's first chapter teaches circuit analysis with TransformerLens, including the full IOI replication. Heimersheim and Nanda's guide covers the pitfalls of patching in more depth. Deck 06 turns to features that are not single directions.
 
 The notebook reproduces every GPT-2 number in this deck; the exercises ask you to steer generated text, to patch a minimal pair of your own, and to erase subject number from a chosen layer upwards.
 -->
